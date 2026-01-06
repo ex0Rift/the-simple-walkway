@@ -1,0 +1,330 @@
+[gd_scene load_steps=27 format=3 uid="uid://7exkm1u1jnko"]
+
+[ext_resource type="Texture2D" uid="uid://c4pg78qpid5vo" path="res://concrete_texture.jpg" id="1_dwbse"]
+[ext_resource type="Script" uid="uid://qhfj0hxrcglm" path="res://ground.gd" id="1_f3sb7"]
+[ext_resource type="Script" uid="uid://b537wgdbnq2p6" path="res://csg_sphere_3d.gd" id="2_fj7yv"]
+[ext_resource type="Script" uid="uid://d4eo6kvjwy0ik" path="res://area_3d_2.gd" id="3_tlwt5"]
+[ext_resource type="PackedScene" uid="uid://dde1nx1f5ax22" path="res://exit_sign.glb" id="4_aqk2v"]
+[ext_resource type="PackedScene" uid="uid://bhfv587uvnmn" path="res://light_bar.glb" id="5_036b0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gv5m4"]
+albedo_color = Color(0.8819366, 0.8819366, 0.88193655, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_036b0"]
+emission_enabled = true
+emission = Color(0.9988465, 0.48697138, 0.5496929, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_f3sb7"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_fj7yv"]
+sky_material = SubResource("ProceduralSkyMaterial_f3sb7")
+
+[sub_resource type="Environment" id="Environment_tlwt5"]
+background_mode = 2
+sky = SubResource("Sky_fj7yv")
+ambient_light_sky_contribution = 0.75
+ambient_light_energy = 0.0
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.2106368, 0.23213801, 0.26559368, 1)
+fog_density = 0.0422
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fj7yv"]
+albedo_color = Color(1, 1, 1, 0.99215686)
+albedo_texture = ExtResource("1_dwbse")
+
+[sub_resource type="GDScript" id="GDScript_gv5m4"]
+script/source = "extends CharacterBody3D
+
+
+const SPEED = 5.0
+const JUMP_VELOCITY = 3.5
+const SENSITIVITY =  0.003
+
+
+@onready var head = $Head
+@onready var camera = $Head/Camera3D
+
+
+# for mouse input
+func _ready():
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+func _unhandled_input(event):
+	if event is InputEventMouseMotion: 
+		head.rotate_y(-event.relative.x * SENSITIVITY)
+		camera.rotate_x(-event.relative.y * SENSITIVITY)
+		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-70), deg_to_rad(70 ))
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor(): 
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"jump\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector(\"left\", \"right\", \"forward\", \"back\")
+	var direction = (head.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		velocity.x = direction.x * SPEED
+		velocity.z = direction.z * SPEED
+	else: 
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fj7yv"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tlwt5"]
+points = PackedVector3Array(-0.12520654, -0.532801, -0.4805069, 0.022783129, 0.4760704, 0.49888408, 0.16971254, 0.5591441, 0.46417162, 0.23105091, -0.8035912, 0.32045516, 0.40741014, 0.651043, -0.24352328, -0.4827893, 0.59484255, 0.082213186, -0.3628679, -0.68231165, 0.2896967, 0.46904355, -0.65452886, -0.06627126, -0.12744367, 0.8427015, -0.33810276, -0.39343542, -0.6839421, -0.24471663, 0.43825462, 0.62330925, 0.20084947, 0.0841477, 0.977454, 0.11479468, -0.06820232, -0.9764576, -0.12927033, 0.20054972, -0.56312895, -0.4514544, -0.18552664, 0.59545326, -0.4534751, -0.27336287, 0.59226835, 0.40775412, -0.0069364863, -0.47682306, 0.49966025, 0.37582088, -0.5886136, 0.31695515, 0.111579016, 0.5630594, -0.48117727, -0.41725034, 0.5278656, -0.27049688, -0.48454633, -0.59697217, -0.06650971, -0.27974695, 0.90856135, 0.05333608, -0.25019687, -0.8807117, 0.20531891, 0.263647, -0.90277094, -0.1273943, 0.29336792, 0.8715263, -0.15719566, 0.3734115, -0.5263189, -0.32824618, 0.4996626, 0.47664148, -0.0068885577, 0.053105574, 0.8750009, 0.32470253, -0.15454252, -0.5908538, 0.4658794, -0.09727988, -0.7823577, -0.39818847, -0.3876489, -0.49817133, 0.31564978, -0.30067965, -0.58799505, -0.38890144)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f3sb7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f3sb7"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.98937523, 0.988483, 0.62458503, 1)
+emission_enabled = true
+emission = Color(0.76675236, 0.76675236, 0.52406985, 1)
+emission_energy_multiplier = 12.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tlwt5"]
+albedo_color = Color(0.8642215, 0.7679394, 0, 1)
+emission_enabled = true
+emission = Color(0.75016123, 0.69638526, 0.06837542, 1)
+emission_energy_multiplier = 22.7
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fj7yv"]
+emission_shape = 1
+emission_sphere_radius = 1.8
+turbulence_noise_strength = 0.0
+turbulence_noise_scale = 0.788
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aqk2v"]
+albedo_color = Color(0.8182221, 0.8122529, 0, 1)
+emission_enabled = true
+emission = Color(0.9447065, 0.806598, 0.15913898, 1)
+emission_energy_multiplier = 2.19
+
+[sub_resource type="QuadMesh" id="QuadMesh_tlwt5"]
+material = SubResource("StandardMaterial3D_aqk2v")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aqk2v"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dwbse"]
+albedo_color = Color(0.7943986, 3.2247603e-06, 9.62615e-07, 1)
+emission_enabled = true
+emission = Color(0.9647059, 0, 0, 1)
+emission_energy_multiplier = 16.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pkg7o"]
+albedo_color = Color(0.88235295, 0.88235295, 0.88235295, 1)
+albedo_texture = ExtResource("1_dwbse")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gbfbk"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ioo17"]
+albedo_color = Color(0.88235295, 0.88235295, 0.88235295, 1)
+
+[node name="world" type="Node3D"]
+
+[node name="walls" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 49.479237, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="wall1" type="CSGBox3D" parent="walls"]
+transform = Transform3D(7.201886, 0, 0, 0, 11.829687, 0, 0, 0, 0.35113052, -0.007894503, 5.9047737, -13.485179)
+use_collision = true
+size = Vector3(1, 0.970459, 1)
+material = SubResource("StandardMaterial3D_gv5m4")
+
+[node name="wall2" type="CSGBox3D" parent="walls"]
+transform = Transform3D(7.0728893, 0, 0, 0, 8.920068, 0, 0, 0, 0.23095116, -0.007894499, 5.6035805, 13.351251)
+use_collision = true
+size = Vector3(1, 1.0112305, 1)
+material = SubResource("StandardMaterial3D_gv5m4")
+
+[node name="wall3" type="CSGBox3D" parent="walls"]
+transform = Transform3D(-1.1681542e-06, 0, -0.23095167, 0, 11.789909, 0, 26.724253, 0, -1.0095218e-08, 3.4508429, 5.719393, -0.06696165)
+use_collision = true
+material = SubResource("StandardMaterial3D_gv5m4")
+
+[node name="wall4" type="CSGBox3D" parent="walls"]
+transform = Transform3D(-1.1758568e-06, 0, -0.23095167, 0, 11.789909, 0, 26.900469, 0, -1.0095218e-08, -3.244731, 5.719393, -0.06696283)
+use_collision = true
+material = SubResource("StandardMaterial3D_gv5m4")
+
+[node name="wall5" type="CSGBox3D" parent="walls"]
+transform = Transform3D(7.072853, 0, 0, 0, 1.1489388, 0, 0, 0, 0.23095003, -0.007894492, 0.13904327, 13.351243)
+use_collision = true
+size = Vector3(1, 0.9760742, 1)
+material = SubResource("StandardMaterial3D_gv5m4")
+
+[node name="background" type="Node3D" parent="."]
+
+[node name="CSGCylinder3D4" type="CSGCylinder3D" parent="background"]
+transform = Transform3D(1.8036261, 0, 0, 0, 39.434017, 0, 0, 0, 1.9697068, -36.655895, 56.77808, 69.20054)
+radius = 3.4101563
+height = 29.515625
+material = SubResource("StandardMaterial3D_036b0")
+
+[node name="CSGCylinder3D2" type="CSGCylinder3D" parent="background"]
+transform = Transform3D(1.8036261, 0, 0, 0, 39.434017, 0, 0, 0, 1.969707, -20.86285, 67.849655, 106.55141)
+radius = 3.4101563
+height = 12.600586
+material = SubResource("StandardMaterial3D_036b0")
+
+[node name="CSGCylinder3D3" type="CSGCylinder3D" parent="background"]
+transform = Transform3D(1.8036261, 0, 0, 0, 39.434017, 0, 0, 0, 1.9697068, -2.8241405, -184.53986, 123.93541)
+radius = 3.4101563
+height = 17.27655
+material = SubResource("StandardMaterial3D_036b0")
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="background"]
+transform = Transform3D(1.3429915, 0, 0, 0, 6.279651, 0, 0, 0, -1.4034624, 13.155766, 7.7995605, 73.482704)
+radius = 3.4101563
+height = 29.515625
+material = SubResource("StandardMaterial3D_036b0")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_tlwt5")
+
+[node name="platform" type="CSGBox3D" parent="."]
+transform = Transform3D(7.860923, 0, 0, 0, 0.039958794, 0, 0, 0, 25.675264, 0.16094804, 36.228306, -0.029552162)
+use_collision = true
+size = Vector3(1, 1, 1.0380859)
+material = SubResource("StandardMaterial3D_fj7yv")
+script = ExtResource("1_f3sb7")
+
+[node name="exit_sign" parent="." instance=ExtResource("4_aqk2v")]
+transform = Transform3D(-2.5825956e-08, 0, -0.6174253, 0, 0.56, 0, 0.590829, 0, -2.6988518e-08, 0.093418166, 7.717455, -13.481349)
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="."]
+transform = Transform3D(6.176559, 0, 0, 0, 0.039958794, 0, 0, 0, 5.350192, -0.04092908, 36.22384, -11.600642)
+script = SubResource("GDScript_gv5m4")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CharacterBody3D"]
+transform = Transform3D(0.13865387, 0, 0, 0, 26.526314, 0, 0, 0, 0.16139974, 0, 24.055954, 0)
+mesh = SubResource("CapsuleMesh_fj7yv")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D"]
+transform = Transform3D(0.13865387, 0, 0, 0, 19.532032, 0, 0, 0, 0.16139974, 0, 25.096573, 0)
+shape = SubResource("ConvexPolygonShape3D_tlwt5")
+
+[node name="Head" type="Node3D" parent="CharacterBody3D"]
+transform = Transform3D(-0.15908374, 0, -0.034725226, 0, 25.025776, 0, 0.030079313, 0, -0.1836551, 0, 42.935974, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CharacterBody3D/Head"]
+transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 1.0000001, 0, -0.069012165, 0)
+
+[node name="platform_fall_box" type="Area3D" parent="."]
+transform = Transform3D(1.2613698, 0, 0, 0, 0.77929366, 0, 0, 0, 2.6211529, 0, 37.742683, 7.5354366)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="platform_fall_box"]
+transform = Transform3D(4.2358074, 0, 0, 0, 2.9974878, 0, 0, 0, 1.6671429, 0, 0, 0)
+shape = SubResource("BoxShape3D_f3sb7")
+
+[node name="win space" type="Node3D" parent="."]
+transform = Transform3D(5.893407, 0, 0, 0, 1, 0, 0, 0, 5.4578967, 0, 36.622196, 18.227715)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="win space"]
+transform = Transform3D(0.9999999, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10441208, 0)
+use_collision = true
+material = SubResource("StandardMaterial3D_f3sb7")
+
+[node name="CSGSphere3D" type="CSGSphere3D" parent="win space"]
+transform = Transform3D(0.16968112, 0, 0, 0, 1, 0, 0, 0, 0.18322076, 0.013447816, 1.6863098, -0.005383253)
+material = SubResource("StandardMaterial3D_tlwt5")
+script = ExtResource("2_fj7yv")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="win space"]
+transform = Transform3D(0.16968113, 0, 0, 0, 0.37580884, 0.92669725, 0, -0.16979018, 0.06885598, 0.015377705, 2.82436, -0.7820556)
+light_color = Color(1, 1, 0.5829434, 1)
+light_energy = 16.0
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 16.0
+light_size = 0.881
+light_specular = 16.0
+light_bake_mode = 1
+shadow_enabled = true
+shadow_bias = 2.71
+shadow_normal_bias = 2.789
+spot_range = 59.868683
+spot_angle = 41.551067
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="win space"]
+transform = Transform3D(-0.05833541, -0.0006129722, -0.0036849815, -0.0038162845, 0.32516187, -0.00029024424, 0.004056336, -8.649772e-06, -0.06179884, 0.015211252, 1.5177994, -0.0032930374)
+lifetime = 0.5
+randomness = 1.0
+trail_lifetime = 0.01
+process_material = SubResource("ParticleProcessMaterial_fj7yv")
+draw_pass_1 = SubResource("QuadMesh_tlwt5")
+
+[node name="deadly" type="Node3D" parent="."]
+
+[node name="deadly_patch1" type="Area3D" parent="deadly"]
+transform = Transform3D(3.5693276, 0, 0, 0, -0.18950602, 0, 0, 0, 7.104132, 0.111077204, 0, 9.328274)
+script = ExtResource("3_tlwt5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="deadly/deadly_patch1"]
+transform = Transform3D(1.6739533, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52295303, 0)
+shape = SubResource("BoxShape3D_aqk2v")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="deadly/deadly_patch1/CollisionShape3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003288269, 0)
+material = SubResource("StandardMaterial3D_dwbse")
+
+[node name="start_corridor" type="Node3D" parent="."]
+
+[node name="Sketchfab_Scene" parent="start_corridor" instance=ExtResource("5_036b0")]
+transform = Transform3D(-0.29797277, 0, 0, 0, 0.37317735, 0, 0, 0, -0.26122037, -0.111235276, 7.9537826, -18.557726)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="start_corridor"]
+transform = Transform3D(7.2919374, 0, 0, 0, 0.41952884, 0, 0, 0, 1, 0, -0.26371884, -71.63747)
+use_collision = true
+size = Vector3(1, 1, 116.80945)
+material = SubResource("StandardMaterial3D_pkg7o")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="start_corridor"]
+transform = Transform3D(7.301394, 0, 0, 0, 0.17600445, 0, 0, 0, 1, 0, 8.301183, -71.69447)
+use_collision = true
+size = Vector3(1, 1, 116.80945)
+material = SubResource("StandardMaterial3D_gbfbk")
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="start_corridor"]
+transform = Transform3D(-3.1915405e-07, 0.17600445, 0, -7.301394, -7.693399e-09, 0, 0, 0, 1, 3.6498613, 3.9519851, -71.69447)
+use_collision = true
+size = Vector3(1.2160645, 1, 116.80945)
+material = SubResource("StandardMaterial3D_pkg7o")
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="start_corridor"]
+transform = Transform3D(-3.1915405e-07, 0.17600445, 0, -7.301394, -7.693399e-09, 0, 0, 0, 1, 3.6498613, 3.9519851, -71.69447)
+use_collision = true
+size = Vector3(1.2160645, 1, 116.80945)
+material = SubResource("StandardMaterial3D_ioo17")
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="start_corridor"]
+transform = Transform3D(-3.1915405e-07, 0.17600445, 0, -7.301394, -7.693399e-09, 0, 0, 0, 1, -3.2143126, 3.9519854, -71.69447)
+use_collision = true
+size = Vector3(1.2160645, 1, 116.80945)
+material = SubResource("StandardMaterial3D_ioo17")
+
+[node name="SpotLight3D" type="SpotLight3D" parent="start_corridor"]
+transform = Transform3D(1, 0, 0, 0, 2.9802322e-08, 1, 0, -1, 2.9802322e-08, 0, 7.8060637, -17.373623)
+light_color = Color(1, 1, 0.8352941, 1)
+light_energy = 6.069
+light_indirect_energy = 2.655
+spot_range = 20.913782
+spot_angle = 89.99
+
+[connection signal="body_entered" from="platform_fall_box" to="platform" method="_on_area_3d_body_entered"]
+[connection signal="body_entered" from="deadly/deadly_patch1" to="deadly/deadly_patch1" method="_on_body_entered"]
